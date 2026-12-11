@@ -8,7 +8,15 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-cleanup() { docker compose down >/dev/null 2>&1 || true; }
+cleanup() {
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "==> failed (exit $rc); container state and last log lines:"
+    docker inspect --format '{{.State.Status}} restarts={{.RestartCount}} exit={{.State.ExitCode}} health={{.State.Health.Status}}' staticchaos 2>&1 || true
+    docker compose logs --no-color mud 2>&1 | tail -60 || true
+  fi
+  docker compose down >/dev/null 2>&1 || true
+}
 trap cleanup EXIT
 
 echo "==> starting mud"

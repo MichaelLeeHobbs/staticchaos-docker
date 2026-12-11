@@ -15,7 +15,9 @@ on:
 jobs:
   build-and-check:
     name: Build & check
-    runs-on: ubuntu-latest
+    # Pinned: on ubuntu-26.04 the 32-bit server's socket() returns ENOSYS in the
+    # container and the smoke test can't start the MUD (#154).
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -59,7 +61,8 @@ jobs:
       - name: Static analysis (cppcheck, pinned)
         run: |
           docker run --rm -v "$PWD":/repo -w /repo debian:bullseye-slim sh -c \
-            "apt-get update -qq && apt-get install -y -qq cppcheck && \
+            "sed -i 's|deb.debian.org/debian-security|archive.debian.org/debian-security|' /etc/apt/sources.list && \
+             apt-get update -qq && apt-get install -y -qq cppcheck && \
              cppcheck --enable=warning,portability --inline-suppr --std=c99 -q -I src/include \
                --suppressions-list=.cppcheck-suppressions --error-exitcode=1 src"
 

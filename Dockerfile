@@ -16,7 +16,10 @@ FROM debian:bullseye-slim@sha256:cba95a21c96c1f5fc2470081829363eed57706634f7dc26
 # libcrypt-dev (+ its :i386 variant) provides libxcrypt's crypt(3)/crypt_gensalt(3)
 # and the 32-bit libcrypt.so we link with -m32 -lcrypt for yescrypt password
 # hashing (see src/core/password.c). The i386 variant needs the i386 dpkg arch.
-RUN dpkg --add-architecture i386 \
+# Bullseye is past LTS: its security pool now lives only on archive.debian.org,
+# while deb.debian.org still serves the index and 404s the .debs (#153).
+RUN sed -i 's|deb.debian.org/debian-security|archive.debian.org/debian-security|' /etc/apt/sources.list \
+    && dpkg --add-architecture i386 \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential \

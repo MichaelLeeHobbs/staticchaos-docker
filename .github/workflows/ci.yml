@@ -15,7 +15,9 @@ on:
 jobs:
   build-and-check:
     name: Build & check
-    runs-on: ubuntu-latest
+    # Pinned: on ubuntu-26.04 the 32-bit server's socket() returns ENOSYS in the
+    # container and the smoke test can't start the MUD (#154).
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
